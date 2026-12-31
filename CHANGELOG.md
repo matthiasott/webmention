@@ -1,6 +1,6 @@
 # Release Notes for Webmention for Craft CMS
 
-## 1.6.1 – 2026-12-30
+## 1.6.1 – 2026-12-31
 
 ### Security
 - **High**: Raised the minimum version of `masterminds/html5` to 2.13.1. Older versions take quadratic time to parse deeply nested HTML, so a crafted source page could keep a queue worker busy for minutes. ([GHSA-c8mh-53w2-xfxq](https://github.com/Masterminds/html5-php/security/advisories/GHSA-c8mh-53w2-xfxq))
