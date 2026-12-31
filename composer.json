@@ -24,8 +24,8 @@
     "email": "mail@matthiasott.com",
     "issues": "https://github.com/matthiasott/webmention/issues?state=open",
     "source": "https://github.com/matthiasott/webmention",
-    "docs": "https://github.com/matthiasott/webmention/blob/master/README.md",
-    "rss": "https://github.com/matthiasott/webmention/commits/master.atom"
+    "docs": "https://github.com/matthiasott/webmention/blob/main/README.md",
+    "rss": "https://github.com/matthiasott/webmention/commits/main.atom"
   },
   "minimum-stability": "dev",
   "prefer-stable": true,
@@ -57,7 +57,7 @@
     "name": "Webmention",
     "handle": "webmention",
     "description": "Send and receive Webmentions and show them on your site.",
-    "documentationUrl": "https://github.com/matthiasott/webmention/blob/master/README.md"
+    "documentationUrl": "https://github.com/matthiasott/webmention/blob/main/README.md"
   },
   "config": {
     "platform": {
