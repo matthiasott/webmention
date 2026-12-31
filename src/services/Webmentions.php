@@ -23,6 +23,7 @@ use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use GuzzleHttp\Exception\GuzzleException;
+use GuzzleHttp\Psr7\DroppingStream;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\UriResolver;
 use GuzzleHttp\Psr7\Utils;
@@ -484,7 +485,8 @@ class Webmentions extends Component
                         throw new \RuntimeException("Response Content-Length {$contentLength} exceeds {$maxBodyBytes} byte limit");
                     }
                 };
-                $options[RequestOptions::STREAM] = true;
+                $options[RequestOptions::STREAM] = false;
+                $options[RequestOptions::SINK] = $this->cappedSink($maxBodyBytes);
             }
 
             $client = $this->createHttpClient($options);
@@ -517,6 +519,20 @@ class Webmentions extends Component
     }
 
     /**
+     * Returns a response sink that stops accepting data past the byte cap,
+     * which makes cURL abort the transfer.
+     *
+     * This is used instead of Guzzle's `stream` option. Streamed requests go
+     * through PHP's stream wrapper, which ignores CURLOPT_RESOLVE and with it
+     * the pinned address. The extra byte lets capResponseBody() tell a body of
+     * exactly the maximum size from one that was cut off.
+     */
+    private function cappedSink(int $maxBodyBytes): DroppingStream
+    {
+        return new DroppingStream(Utils::streamFor(Utils::tryFopen('php://temp', 'w+')), $maxBodyBytes + 1);
+    }
+
+    /**
      * Enforce a byte cap on a (possibly streamed) response body, replacing
      * the body with the accumulated string for downstream consumers.
      */
@@ -524,6 +540,9 @@ class Webmentions extends Component
     {
         if ($maxBodyBytes > 0 && $response->getBody()->isReadable()) {
             $body = $response->getBody();
+            if ($body->isSeekable()) {
+                $body->rewind();
+            }
             $accumulated = '';
             $count = 0;
             while (!$body->eof()) {
@@ -580,7 +599,8 @@ class Webmentions extends Component
                         throw new \RuntimeException("Response Content-Length {$contentLength} exceeds {$maxBodyBytes} byte limit");
                     }
                 },
-                RequestOptions::STREAM => true,
+                RequestOptions::STREAM => false,
+                RequestOptions::SINK => $this->cappedSink($maxBodyBytes),
                 'curl' => [CURLOPT_RESOLVE => $this->pinEntries($currentUrl, $ips)],
             ];
             if ($method === 'POST') {
