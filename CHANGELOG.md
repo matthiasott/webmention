@@ -1,5 +1,14 @@
 # Release Notes for Webmention for Craft CMS
 
+## 1.6.1 – 2026-12-30
+
+### Security
+- **High**: Raised the minimum version of `masterminds/html5` to 2.13.1. Older versions take quadratic time to parse deeply nested HTML, so a crafted source page could keep a queue worker busy for minutes. ([GHSA-c8mh-53w2-xfxq](https://github.com/Masterminds/html5-php/security/advisories/GHSA-c8mh-53w2-xfxq))
+- **Medium**: Fixed the DNS-rebinding protection from 1.5.0 not taking effect for most outbound requests. The plugin passed the validated address to Guzzle as a cURL option, but Guzzle sent these requests through PHP's stream handler, which ignores cURL options. An attacker controlling a domain's DNS could therefore still return a public address to the check and a private one to the connection. This affected source pages, avatars, endpoint discovery in the page body, and webmention delivery. All of these requests now go through cURL and connect to the validated address. Sites with PHP's `allow_url_fopen` setting turned off weren't affected.
+
+### Changed
+- The 30-second timeout for these requests now covers the whole response. Before, it only limited the wait between two chunks of data, so a slow server could keep a request open for much longer.
+
 ## 1.6.0 – 2026-11-08
 
 ### Fixed

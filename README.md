@@ -514,7 +514,7 @@ Sources listed in [Trusted source hosts](#trusted-source-hosts) bypass the IP ch
 
 ### Reporting issues
 
-If you discover a security issue, please email <mail@matthiasott.com> directly rather than opening a public GitHub issue. See the [CHANGELOG](CHANGELOG.md) for prior security releases.
+If you discover a security issue, please email <security@matthiasott.com> directly rather than opening a public GitHub issue. See the [CHANGELOG](CHANGELOG.md) for prior security releases.
 
 ## Privacy
 
